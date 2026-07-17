@@ -199,6 +199,24 @@
     font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px;
   }
 
+  .duration-tabs{
+    display:flex; gap:10px; margin-bottom: 28px; flex-wrap:wrap;
+  }
+  .dur-btn{
+    display:flex; align-items:center; gap:8px;
+    padding: 10px 18px; border-radius: 999px; border:1px solid var(--line);
+    background: var(--surface); color: var(--muted);
+    font-family:'IBM Plex Sans Arabic',sans-serif; font-size:14px; font-weight:600;
+    cursor:pointer; transition: all .2s ease;
+  }
+  .dur-btn .save{
+    font-family:'JetBrains Mono',monospace; font-size:11px;
+    background: rgba(53,199,192,.15); color: var(--teal);
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .dur-btn.active{ background: var(--amber); color:#1a1206; border-color: var(--amber); }
+  .dur-btn.active .save{ background: rgba(0,0,0,.15); color:#1a1206; }
+
   /* ===== redeem / gate ===== */
   .gate{
     background: var(--surface);
@@ -296,51 +314,67 @@
       <p>كل اشتراك يفعّل سكربت واحد. اضغط اشترك، راسلنا على واتساب، ونعطيك مفتاح التفعيل خلال دقايق.</p>
     </div>
 
-    <div class="plans">
-      <div class="plan">
-        <div class="plan-name">الشخصي</div>
-        <div class="plan-sub">تحويل تلقائي: مخزن ↔ فرز ↔ بغداد</div>
-        <div class="plan-price">$3<span> / شهر</span></div>
-        <ul class="plan-features">
-          <li><span class="check">✓</span> تفعيل سكربت الشخصي فقط</li>
-          <li><span class="check">✓</span> تحديثات مجانية</li>
-          <li><span class="check">✓</span> دعم فني فوري</li>
-        </ul>
-        <a class="btn btn-primary" target="_blank"
-           href="https://wa.me/9647816685373?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%A8%D9%8A%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D8%A8%D8%B3%D9%83%D8%B1%D8%A8%D8%AA%20%D8%A7%D9%84%D8%B4%D8%AE%D8%B5%D9%8A%20(%243%2F%D8%B4%D9%87%D8%B1)">
-           اشترك الآن</a>
-      </div>
-
-      <div class="plan">
-        <div class="plan-name">تسهيل</div>
-        <div class="plan-sub">أتمتة إرسال المرتجعات بخطوة وحدة</div>
-        <div class="plan-price">$5<span> / شهر</span></div>
-        <ul class="plan-features">
-          <li><span class="check">✓</span> تفعيل سكربت تسهيل</li>
-          <li><span class="check">✓</span> تحديثات مجانية</li>
-          <li><span class="check">✓</span> دعم فني فوري</li>
-        </ul>
-        <a class="btn btn-primary" target="_blank"
-           href="https://wa.me/9647816685373?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%A8%D9%8A%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D8%A8%D8%B3%D9%83%D8%B1%D8%A8%D8%AA%20%D8%AA%D8%B3%D9%87%D9%8A%D9%84%20(%245%2F%D8%B4%D9%87%D8%B1)">
-           اشترك الآن</a>
-      </div>
-
-      <div class="plan">
-        <div class="plan-name">مدن</div>
-        <div class="plan-sub">إرجاع تلقائي لنظام مدن</div>
-        <div class="plan-price">$5<span> / شهر</span></div>
-        <ul class="plan-features">
-          <li><span class="check">✓</span> تفعيل سكربت مدن فقط</li>
-          <li><span class="check">✓</span> تحديثات مجانية</li>
-          <li><span class="check">✓</span> دعم فني فوري</li>
-        </ul>
-        <a class="btn btn-primary" target="_blank"
-           href="https://wa.me/9647816685373?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%A8%D9%8A%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D8%A8%D8%B3%D9%83%D8%B1%D8%A8%D8%AA%20%D9%85%D8%AF%D9%86%20(%245%2F%D8%B4%D9%87%D8%B1)">
-           اشترك الآن</a>
-      </div>
+    <div class="duration-tabs" role="tablist">
+      <button class="dur-btn active" data-dur="monthly">شهري</button>
+      <button class="dur-btn" data-dur="semiannual">6 أشهر <span class="save">وفّر شهر</span></button>
+      <button class="dur-btn" data-dur="yearly">سنوي <span class="save">وفّر شهرين</span></button>
     </div>
+
+    <div class="plans" id="plansGrid"></div>
   </div>
 </section>
+
+<script>
+  const DUR_LABEL = { monthly: 'شهر', semiannual: '6 أشهر', yearly: 'سنة' };
+  const DUR_MSG   = { monthly: 'شهري', semiannual: 'نصف سنوي (6 أشهر)', yearly: 'سنوي' };
+
+  const PRODUCTS = [
+    {
+      key: 'personal', name: 'الشخصي', sub: 'تحويل تلقائي: مخزن ↔ فرز ↔ بغداد',
+      price: { monthly: 3, semiannual: 15, yearly: 30 }
+    },
+    {
+      key: 'tasheel', name: 'تسهيل', sub: 'أتمتة إرسال المرتجعات بخطوة وحدة',
+      price: { monthly: 5, semiannual: 25, yearly: 50 }
+    },
+    {
+      key: 'modon', name: 'مدن', sub: 'إرجاع تلقائي لنظام مدن',
+      price: { monthly: 5, semiannual: 25, yearly: 50 }
+    }
+  ];
+
+  function waMessage(product, dur){
+    const text = `مرحباً، أبي أشترك بسكربت ${product.name} (${DUR_MSG[dur]} - $${product.price[dur]})`;
+    return `https://wa.me/9647816685373?text=${encodeURIComponent(text)}`;
+  }
+
+  function renderPlans(dur){
+    const grid = document.getElementById('plansGrid');
+    grid.innerHTML = PRODUCTS.map(p => `
+      <div class="plan">
+        <div class="plan-name">${p.name}</div>
+        <div class="plan-sub">${p.sub}</div>
+        <div class="plan-price">$${p.price[dur]}<span> / ${DUR_LABEL[dur]}</span></div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> تفعيل سكربت ${p.name} فقط</li>
+          <li><span class="check">✓</span> تحديثات مجانية</li>
+          <li><span class="check">✓</span> دعم فني فوري</li>
+        </ul>
+        <a class="btn btn-primary" target="_blank" href="${waMessage(p, dur)}">اشترك الآن</a>
+      </div>
+    `).join('');
+  }
+
+  document.querySelectorAll('.dur-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderPlans(btn.dataset.dur);
+    });
+  });
+
+  renderPlans('monthly');
+</script>
 
 <section class="section" id="redeem">
   <div class="wrap">
@@ -406,7 +440,7 @@
 <footer>
   <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;width:100%">
     <span>محطة الأتمتة © 2026</span>
-    <span>الدعم: <a href="https://wa.me/9647816685373" style="color:var(--teal)">واتساب</a></span>
+    <span><a href="install.html" style="color:var(--teal)">طريقة التفعيل</a> · الدعم: <a href="https://wa.me/9647816685373" style="color:var(--teal)">واتساب</a></span>
   </div>
 </footer>
 
@@ -486,7 +520,7 @@
       }else{
         const files = SCRIPT_FILES[product] || [];
         const links = files.map(f => `<div style="margin-top:8px"><a class="dl" href="${f.file}" download>⬇ تحميل: ${f.name}</a></div>`).join('');
-        showResult('ok', `✅ الترخيص فعّال حتى ${new Date(data.expiresAt).toLocaleDateString('ar-IQ')}${links}`);
+        showResult('ok', `✅ الترخيص فعّال حتى ${new Date(data.expiresAt).toLocaleDateString('ar-IQ')}${links}<div style="margin-top:12px"><a class="dl" href="install.html">📖 طريقة تفعيل السكربت بعد التحميل</a></div>`);
       }
     }catch(err){
       showResult('err', REASON_MSG.network_error);
